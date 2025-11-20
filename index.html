@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Love You ❤️</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <style>
+      /* --- RESET --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-snap-type: y mandatory; /* Efek magnet scroll */
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: #fdf2f8;
+        font-family: "Quicksand", sans-serif;
+        color: #5c4033;
+        overflow-x: hidden;
+        background-image: radial-gradient(#ecc1c1 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+
+      /* --- BACKGROUND HEARTS --- */
+      .hearts-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .heart {
+        position: absolute;
+        bottom: -100px;
+        color: rgba(236, 72, 153, 0.4);
+        font-size: 2rem;
+        animation: floatUp linear infinite;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-110vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* --- SECTION LAYOUT (FULL SCREEN) --- */
+      section {
+        height: 100vh; /* Tinggi pas satu layar */
+        width: 100%;
+        scroll-snap-align: start; /* Titik henti scroll */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        position: relative;
+      }
+
+      /* --- TYPOGRAPHY --- */
+      h1 {
+        font-family: "Dancing Script", cursive;
+        font-size: 3.5rem;
+        color: #d63384;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .highlight {
+        color: #d63384;
+        font-weight: bold;
+        display: block;
+        margin-top: 15px;
+        font-family: "Dancing Script", cursive;
+        font-size: 1.5rem;
+      }
+
+      /* --- PAPER NOTE --- */
+      .paper {
+        background: #fff;
+        padding: 40px 30px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        position: relative;
+        transform: rotate(-1deg);
+        text-align: center;
+        line-height: 1.6;
+        background-image: linear-gradient(#f0f0f0 1px, transparent 1px);
+        background-size: 100% 2rem;
+      }
+      .paper::before {
+        content: "";
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%) rotate(2deg);
+        width: 120px;
+        height: 30px;
+        background: rgba(255, 182, 193, 0.5); /* Selotip */
+      }
+
+      /* --- POLAROID FRAME (UNTUK FOTO & VIDEO) --- */
+      .polaroid {
+        background: white;
+        padding: 15px 15px 60px 15px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        width: 85%;
+        max-width: 400px;
+        text-align: center;
+        transition: transform 0.3s;
+        position: relative;
+      }
+
+      .polaroid:hover {
+        transform: scale(1.05) !important;
+        z-index: 10;
+      }
+
+      .polaroid img,
+      .polaroid video {
+        width: 100%;
+        height: auto;
+        border-radius: 2px;
+        filter: saturate(1.1);
+        display: block; /* Menghilangkan gap bawah */
+      }
+
+      .caption {
+        font-family: "Dancing Script", cursive;
+        position: absolute;
+        bottom: 15px;
+        left: 0;
+        width: 100%;
+        font-size: 1.8rem;
+        color: #444;
+      }
+
+      /* Scroll Indicator */
+      .scroll-icon {
+        position: absolute;
+        bottom: 20px;
+        animation: bounce 2s infinite;
+        color: #d63384;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      /* --- TOMBOL MUSIK --- */
+      .music-control {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        z-index: 9999;
+        animation: spin 4s linear infinite;
+      }
+      .music-control.paused {
+        animation-play-state: paused;
+        background: rgba(255, 255, 255, 0.5);
+      }
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="bgMusic" loop>
+      <source src="lagu.mp3" type="audio/mpeg" />
+    </audio>
+
+    <div class="music-control" id="musicBtn" onclick="toggleMusic()">🎵</div>
+
+    <div class="hearts-bg" id="heartsContainer"></div>
+
+    <section>
+      <div data-aos="zoom-in" data-aos-duration="1200">
+        <h1>Hai, Sayang...</h1>
+        <p style="text-align: center; color: #666">
+          Coba scroll ke bawah pelan-pelan ya. <br />
+          sebelumnya klik tombol musik di pojok kanan atas yaa
+        </p>
+      </div>
+      <div class="scroll-icon">↓</div>
+    </section>
+
+    <section>
+      <div class="paper" data-aos="fade-up">
+        <p>
+          Aku ngerasa belakangan ini hubungan kita lagi di fase yang "biasa aja"
+          ya? <br />
+          Mungkin kamu mulai ngerasa bosen atau jenuh.
+        </p>
+        <span class="highlight">Tapi tolong jangan menyerah dulu...</span>
+      </div>
+    </section>
+
+    <section>
+      <div
+        class="polaroid"
+        style="transform: rotate(2deg)"
+        data-aos="zoom-in-up"
+      >
+        <img src="gambar2.jpg" alt="Foto Kita 1" />
+        <div class="caption">Awal Cerita Kita</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="paper" data-aos="fade-right">
+        <p>
+          Ingat gak? Kita pernah sebahagia itu. Bosen itu cuma "jeda iklan" di
+          film panjang kita. <br />
+          Jangan ganti channel ya, karena bagian serunya mau dimulai lagi.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div
+        class="polaroid"
+        style="transform: rotate(-3deg)"
+        data-aos="flip-left"
+      >
+        <video controls autoplay muted loop>
+          <source src="vidio1.mp4" type="video/mp4" />
+          Browser kamu gak support video.
+        </video>
+        <div class="caption">Momen Gerak Kita ❤️</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="paper" data-aos="fade-up">
+        <p>
+          Aku janji bakal berusaha lebih keras buat bikin kamu senyum lagi.
+          <br />
+          Buat bikin hari-hari kamu berwarna lagi kayak dulu.
+        </p>
+        <span class="highlight">Karena senyum kamu itu duniaku.</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="polaroid" style="transform: rotate(3deg)" data-aos="zoom-in">
+        <img src="gambar1.jpg" alt="Foto Kita 2" />
+        <div class="caption">Cantiknya Kamu</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="paper" data-aos="fade-left">
+        <p>
+          Ayo kita mulai lembaran baru hari ini. <br />
+          Kita ciptain kenangan-kenangan konyol lagi.
+        </p>
+        <span class="highlight">Aku siap berjuang buat kita.</span>
+      </div>
+    </section>
+
+    <section>
+      <div
+        class="polaroid"
+        style="transform: rotate(-2deg)"
+        data-aos="flip-right"
+      >
+        <video controls autoplay muted loop>
+          <source src="vidio2.mp4" type="video/mp4" />
+          Browser kamu gak support video.
+        </video>
+        <div class="caption">Tawa Kamu Rinduku</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="paper" data-aos="zoom-in">
+        <h2>I Love You</h2>
+        <p>Lebih dari apapun.</p>
+        <br />
+        <small>Jangan bosen ya? ❤️</small>
+      </div>
+    </section>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+      // 1. Inisialisasi Animasi Scroll
+      AOS.init({
+        duration: 1000, // Durasi animasi 1 detik
+        once: false, // Animasi jalan terus bolak balik
+        mirror: true, // Animasi saat scroll ke atas
+        offset: 50, // Jarak trigger animasi
+      });
+
+      // 2. Script Hati Melayang
+      function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "❤";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+        heart.style.opacity = Math.random();
+        heart.style.fontSize = Math.random() * 20 + 15 + "px";
+        document.getElementById("heartsContainer").appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }
+      setInterval(createHeart, 300);
+
+      // 3. Script Audio Player & Autoplay Fix
+      const music = document.getElementById("bgMusic");
+      const musicBtn = document.getElementById("musicBtn");
+      let isPlaying = false;
+
+      function toggleMusic() {
+        if (isPlaying) {
+          music.pause();
+          musicBtn.classList.add("paused");
+        } else {
+          music.play();
+          musicBtn.classList.remove("paused");
+        }
+        isPlaying = !isPlaying;
+      }
+
+      // Coba Autoplay saat halaman dimuat
+      window.addEventListener("load", () => {
+        music
+          .play()
+          .then(() => {
+            isPlaying = true;
+            musicBtn.classList.remove("paused");
+          })
+          .catch((error) => {
+            console.log("Autoplay dicegah browser, menunggu interaksi...");
+            musicBtn.classList.add("paused");
+          });
+      });
+
+      // Fallback: Putar musik saat user pertama kali klik atau scroll layar
+      document.body.addEventListener(
+        "click",
+        () => {
+          if (!isPlaying) {
+            toggleMusic();
+          }
+        },
+        { once: true }
+      );
+
+      document.body.addEventListener(
+        "touchstart",
+        () => {
+          if (!isPlaying) {
+            toggleMusic();
+          }
+        },
+        { once: true }
+      );
+    </script>
+  </body>
+</html>
